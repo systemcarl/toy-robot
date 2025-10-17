@@ -1,0 +1,34 @@
+{
+  "name": "toy-robot",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend",
+    "shared"
+  ],
+  "scripts": {
+    "dev:back": "npm run start:dev --workspace=backend",
+    "dev:front": "npm run dev --workspace=frontend",
+    "dev:shared": "npm run watch --workspace=shared",
+    "build": "npm run build --workspace=shared --workspace=backend --workspace=frontend",
+    "start:back": "npm run start:prod --workspace=backend",
+    "start:front": "npm run preview --workspace=frontend",
+    "test": "npm run test --workspace=shared --workspace=backend --workspace=frontend"
+  },
+  "devDependencies": {
+    "@pkgr/core": "^0.3.5",
+    "@sinclair/typebox": "^0.34.41",
+    "@sinonjs/fake-timers": "^15.0.0",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "class-transformer": "^0.5.1",
+    "jsdom": "^27.0.1",
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@sqltools/formatter": "^1.2.5"
+  }
+}
