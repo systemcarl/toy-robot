@@ -1,6 +1,12 @@
-import { createContext, useCallback, useEffect, useReducer } from 'react';
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import type { Robot } from '@toy-robot/shared';
-import { rotate, canPlace } from '@toy-robot/shared';
+import { rotate, canPlace, canMove } from '@toy-robot/shared';
+import { getLastRobot, placeRobot, moveRobot } from '../api/robot';
 
 const GridContext = createContext({
   robot: null as Robot | null,
@@ -16,47 +22,67 @@ interface GridProviderProps {
 
 export function GridProvider({ children }: GridProviderProps) {
   // track robot state
-  // inject operations into state reducer to remove direct state dependency
-  const [robot, updateRobot] = useReducer((
-    prev: Robot | null,
-    patch: (prev: Robot | null) => Robot | null,
-  ) => patch(prev), null);
+  // TODO: reduce robot state to decouple operations from current state
+  //  (could be solved with queue)
+  const [robot, setRobot] = useState<Robot | null> (null);
 
-  const place = useCallback((position: [number, number]) => {
-    updateRobot((prev) => {
-      // invalidate placement to current position
-      if (prev && position.every((p, i) => (p === prev.position[i]))) {
-        return prev;
-      }
-      // client validate new position
-      if (!canPlace(position)) return prev;
-      return { ...prev, position, direction: [0, 1] };
-    });
-  }, []);
+  const place = useCallback(async (position: [number, number]) => {
+    if (robot && position.every((p, i) => (p === robot.position[i]))) return;
+    const newRobot: Robot = { position, direction: [0, 1] };
+    if (!canPlace(newRobot)) return;
 
-  const move = useCallback(() => {
-    updateRobot((prev) => {
-      if (!prev) return null;
-      const position: [number, number] = [
-        prev.position[0] + prev.direction[0],
-        prev.position[1] + prev.direction[1],
-      ];
-      // client validate new position
-      if (!canPlace(position)) return prev;
-      return { ...prev, position };
-    });
-  }, []);
+    // attempt to update remote state
+    const success = await placeRobot(newRobot);
+    if (!success) return;
+    // update local state only if successful
+    setRobot(newRobot);
+  }, [robot]);
 
-  const turn = useCallback((angle: number) => {
-    updateRobot((prev) => {
-      if (!prev) return null;
-      return { ...prev, direction: rotate(prev.direction, angle) };
-    });
-  }, []);
+  const move = useCallback(async () => {
+    if (!robot) return;
+    const position: [number, number] = [
+      robot.position[0] + robot.direction[0],
+      robot.position[1] + robot.direction[1],
+    ];
+    const newRobot: Robot = { ...robot, position };
+    if (!canMove(robot, newRobot)) return;
+
+    // attempt to update remote state
+    const success = await moveRobot(newRobot);
+    if (!success) return;
+    // update local state only if successful
+    setRobot(newRobot);
+  }, [robot]);
+
+  const turn = useCallback(async (angle: number) => {
+    if (!robot) return;
+    const newRobot: Robot = {
+      ...robot,
+      direction: rotate(robot.direction, angle),
+    };
+    if (!canPlace(newRobot)) return;
+
+    // attempt to update remote state
+    const success = await moveRobot(newRobot);
+    if (!success) return;
+    // update local state only if successful
+    setRobot(newRobot);
+  }, [robot]);
 
   const left = useCallback(() => turn(90), [turn]);
   const right = useCallback(() => turn(-90), [turn]);
 
+  // load initial robot position
+  useEffect(() => {
+    async function load() {
+      const initRobot = await getLastRobot();
+      if (!initRobot) return;
+      setRobot(initRobot);
+    }
+    load();
+  }, []);
+
+  // register keyboard arrow listeners
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       switch (event.code) {

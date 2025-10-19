@@ -13,7 +13,7 @@ respectively). The robot can be moved to a new location by clicking a new
 square.
 
 You can print the current position and direction of the robot using the "Report"
-button.
+button. The last report will be shown until the the robot is moved again.
 
 ## Development
 This monorepo is configured using [`npm`](https://www.npmjs.com/)
@@ -30,7 +30,22 @@ scripts `dev:front` and `dev:back`, respectively. Before running the backend
 application the shared code must be first compiled to CommonJS using the watch
 script `dev:shared`.
 
-### Production
+### API
+The applications saves the entire history of the robot position to a local
+database instance, `./database.sqlite`. The last reordered position is restored
+to the client on reload.
+
+To make robot action idempotent, movements are communicated by the intended
+outcome state of the robot. This prevents repeat actions due to network errors
+or concurrent requests from having unintended results. Placement (`PUT`) and
+movement (`PATCH`) actions are therefor validated differently, as the last
+agreed upon position of the robot is relevant only during movement.
+
+> [!NOTE]
+> Both endpoints still currently expect a complete
+[`Robot`](./shared/src/types/index.ts) payload for consistency.
+
+### Building & Deploying
 To compile production application distributions, use the `build` project script.
 Each workspace is build and published to their respective `dist/` folders. The
 production backend application still requires the shared distribution to be
