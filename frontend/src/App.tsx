@@ -1,13 +1,16 @@
+import { GridProvider } from './context/GridContext';
 import Controls from './components/Controls';
 import Grid from './components/Grid';
-import { GridProvider } from './context/GridContext';
+import styles from './App.module.css';
 
 function App() {
   return (
     // wrap app in global grid context to share board state
     <GridProvider>
-      <Grid />
-      <Controls />
+      <div className={styles.app}>
+        <Grid />
+        <Controls />
+      </div>
     </GridProvider>
   );
 }

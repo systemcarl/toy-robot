@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import useGrid from '../hooks/useGrid';
+import Message from './Message';
 import Square from './Square';
 import styles from './Grid.module.css';
 
@@ -17,23 +18,29 @@ function Grid() {
     place(p);
   }, [place]);
 
+  const message =
+    'Click to place the robot. Use the buttons or arrows to move.';
+
   // build grid with rows of squares; mark current square occupied with robot
   return (
-    <div>
-      { Array.from({ length: height }).map((_, i) => (
-        <div key={`row-${i}`} className={styles.row}>
-          { Array.from({ length: width }).map((_, j) => (
-            <Square
-              key={`square-${i}-${j}`}
-              occupied={((j == position[0])
-                && ((height - i - 1) == position[1]))}
-              direction={direction}
-              onClick={placeSquare([j, (height - i - 1)])}
-            />
-          )) }
-        </div>
-      )) }
-    </div>
+    <>
+      <Message message={message} />
+      <div>
+        { Array.from({ length: height }).map((_, i) => (
+          <div key={`row-${i}`} className={styles.row}>
+            { Array.from({ length: width }).map((_, j) => (
+              <Square
+                key={`square-${i}-${j}`}
+                occupied={((j == position[0])
+                  && ((height - i - 1) == position[1]))}
+                direction={direction}
+                onClick={placeSquare([j, (height - i - 1)])}
+              />
+            )) }
+          </div>
+        )) }
+      </div>
+    </>
   );
 }
 

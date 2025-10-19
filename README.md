@@ -12,6 +12,9 @@ either the onscreen buttons or your keyboard arrow keys (up, left, and right,
 respectively). The robot can be moved to a new location by clicking a new
 square.
 
+You can print the current position and direction of the robot using the "Report"
+button.
+
 ## Development
 This monorepo is configured using [`npm`](https://www.npmjs.com/)
 [workspaces](https://docs.npmjs.com/cli/v7/using-npm/workspaces/). The
