@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import useGrid from '../hooks/useGrid';
 import Square from './Square';
 import styles from './Grid.module.css';
@@ -8,9 +9,13 @@ function Grid() {
   const height = 5;
 
   // use grid state to determine robot position
-  const { robot } = useGrid();
+  const { robot, place } = useGrid();
   const position = robot?.position ?? [NaN, NaN]; // void position if no robot
   const direction = robot?.direction ?? [1, 0];
+
+  const placeSquare = useCallback((p: [number, number]) => () => {
+    place(p);
+  }, [place]);
 
   // build grid with rows of squares; mark current square occupied with robot
   return (
@@ -23,6 +28,7 @@ function Grid() {
               occupied={((j == position[0])
                 && ((height - i - 1) == position[1]))}
               direction={direction}
+              onClick={placeSquare([j, (height - i - 1)])}
             />
           )) }
         </div>

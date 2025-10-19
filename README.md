@@ -4,6 +4,14 @@ Look! A toy robot!
 This single-page application (SPA) simulates a toy robot following commands to
 navigate a 2-dimensional grid.
 
+## Controls
+First, place the robot by selecting a starting square on the board. After the
+robot has been placed, you can move the robot one square forward (indicated by
+the arrow) or rotate the robot left or right. You can control the robot with
+either the onscreen buttons or your keyboard arrow keys (up, left, and right,
+respectively). The robot can be moved to a new location by clicking a new
+square.
+
 ## Development
 This monorepo is configured using [`npm`](https://www.npmjs.com/)
 [workspaces](https://docs.npmjs.com/cli/v7/using-npm/workspaces/). The
