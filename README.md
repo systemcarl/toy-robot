@@ -45,6 +45,30 @@ agreed upon position of the robot is relevant only during movement.
 > Both endpoints still currently expect a complete
 [`Robot`](./shared/src/types/index.ts) payload for consistency.
 
+### Testing
+The frontend, backend, and shared library each have their own testing solutions
+that can collectively be run with the `test` project script.
+
+To test the application manually, first place the robot on the square one from
+the left and on from the top (position `(1, 3)`). Using the buttons, execute
+the following commands, in order:
+1. left
+2. move
+3. move
+4. right
+5. move
+6. move
+7. right
+8. move
+9. right
+10. move
+11. report
+
+During the test, the robot should respond to commands, unless the command would
+cause the robot to leave the grid. At the end of the test, the application
+should display the message:
+> The robot is at coordinates (1, 3), facing South.
+
 ### Building & Deploying
 To compile production application distributions, use the `build` project script.
 Each workspace is build and published to their respective `dist/` folders. The
